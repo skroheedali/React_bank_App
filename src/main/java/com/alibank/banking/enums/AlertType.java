@@ -1,0 +1,10 @@
+package com.alibank.banking.enums;
+
+public enum AlertType {
+    FAILED_HIGH_VALUE_TRANSACTION,
+    FRAUD_DETECTED,
+    SUSPICIOUS_LOGIN,
+    LOAN_REVIEW_REQUEST,
+    LARGE_WITHDRAWAL,
+    UNAUTHORIZED_PAYMENT_ATTEMPT
+}

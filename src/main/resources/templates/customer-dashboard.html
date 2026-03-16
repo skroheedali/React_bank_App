@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Customer Dashboard - Ali Bank</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body class="dashboard-bg" data-page="customer" data-theme="light">
+<div class="d-flex">
+    <aside class="ali-sidebar p-3">
+        <h4 class="text-white fw-bold mb-1">Ali Bank</h4>
+        <p class="brand-subtext text-white-50 small mb-4">Customer Console</p>
+        <ul class="nav flex-column gap-2">
+            <li class="nav-item"><a href="#overview" class="nav-link text-white active"><span>Overview</span></a></li>
+            <li class="nav-item"><a href="#transfer" class="nav-link text-white"><span>Transfer</span></a></li>
+            <li class="nav-item"><a href="#history" class="nav-link text-white"><span>Transactions</span></a></li>
+            <li class="nav-item"><a href="#cards-loans" class="nav-link text-white"><span>Cards & Loans</span></a></li>
+            <li class="nav-item"><a href="#upi-qr" class="nav-link text-white"><span>UPI & QR</span></a></li>
+            <li class="nav-item"><a href="#nfc-payment" class="nav-link text-white"><span>NFC Payments</span></a></li>
+            <li class="nav-item"><a href="#account-profile" class="nav-link text-white"><span>Account Profile</span></a></li>
+            <li class="nav-item"><a href="#profile-settings" class="nav-link text-white"><span>User Profile</span></a></li>
+            <li class="nav-item mt-3">
+                <form method="post" action="/logout">
+                    <button class="btn btn-outline-light btn-sm w-100" type="submit">Logout</button>
+                </form>
+            </li>
+        </ul>
+    </aside>
+
+    <main class="flex-grow-1 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <div class="hero-badge mb-2">Retail Banking</div>
+                <h2 class="fw-bold text-primary m-0">Customer Dashboard</h2>
+            </div>
+            <button class="theme-toggle" id="themeToggle" type="button">🌙 Dark</button>
+        </div>
+
+        <div class="row g-4" id="overview">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm ali-card">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-2">Account Number</h6>
+                        <h4 id="accountNumber" class="fw-bold">-</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm ali-card">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-2">Current Balance</h6>
+                        <h4 id="balance" class="fw-bold text-success">₹0.00</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm ali-card">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-2">Transactions / Type</h6>
+                        <div class="d-flex justify-content-between align-items-center">
+                        <h4 id="customerTransactionCount" class="fw-bold">0</h4>
+                            <span class="stat-chip" id="accountTypeChip">SAVINGS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-1" id="transfer">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm ali-card h-100">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">Transfer Money</h5>
+                        <form id="transferForm" class="row g-3" novalidate>
+                            <div class="col-md-7">
+                                <label class="form-label">Receiver Account Number</label>
+                                <input type="text" class="form-control" name="toAccountNumber" required/>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label">Amount</label>
+                                <input type="number" class="form-control" name="amount" min="0.01" step="0.01" required/>
+                            </div>
+                            <div class="col-md-12 d-flex justify-content-end">
+                                <button type="submit" class="btn btn-primary">Transfer</button>
+                            </div>
+                        </form>
+                        <div id="transferMessage" class="small mt-2"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm ali-card h-100">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">Beneficiaries</h5>
+                        <form id="beneficiaryForm" class="row g-2" novalidate>
+                            <div class="col-6"><input class="form-control" name="nickname" placeholder="Nickname" required/></div>
+                            <div class="col-6"><input class="form-control" name="accountNumber" placeholder="Account Number" required/></div>
+                            <div class="col-12 d-grid"><button type="submit" class="btn btn-outline-primary">Add Beneficiary</button></div>
+                        </form>
+                        <div id="beneficiaryMessage" class="small mt-2"></div>
+                        <div class="table-responsive mt-3">
+                            <table class="table table-striped align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Nickname</th>
+                                    <th>Account</th>
+                                </tr>
+                                </thead>
+                                <tbody id="beneficiaryTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm ali-card mt-4" id="history">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h5 class="fw-bold mb-0">Transaction History</h5>
+                    <a id="downloadStatementBtn" class="btn btn-outline-primary btn-sm" href="/customer/transactions/export">Download Statement (CSV)</a>
+                </div>
+                <form id="historyFilterForm" class="row g-2 mb-3">
+                    <div class="col-md-3"><input type="date" class="form-control" name="fromDate"/></div>
+                    <div class="col-md-3"><input type="date" class="form-control" name="toDate"/></div>
+                    <div class="col-md-2">
+                        <select class="form-select" name="type">
+                            <option value="">All Types</option>
+                            <option value="CREDIT">CREDIT</option>
+                            <option value="DEBIT">DEBIT</option>
+                            <option value="LOAN_CREDIT">LOAN_CREDIT</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" name="status">
+                            <option value="">All Status</option>
+                            <option value="SUCCESS">SUCCESS</option>
+                            <option value="FAILED">FAILED</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-grid"><button class="btn btn-outline-primary" type="submit">Apply</button></div>
+                </form>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Reference Account</th>
+                        </tr>
+                        </thead>
+                        <tbody id="customerTransactionsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-1" id="cards-loans">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm ali-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0">Credit Cards</h5>
+                        </div>
+                        <div id="creditCardsList">
+                            <!-- Cards will be populated here -->
+                        </div>
+                        <hr/>
+                        <h6 class="fw-bold mb-2">Apply for New Card</h6>
+                        <form id="applyCardForm" class="row g-2" novalidate>
+                            <div class="col-8">
+                                <select class="form-select" name="cardType" required>
+                                    <option value="SILVER">Silver Card (50K Limit)</option>
+                                    <option value="GOLD">Gold Card (100K Limit)</option>
+                                    <option value="PLATINUM">Platinum Card (500K Limit)</option>
+                                    <option value="SIGNATURE">Signature Card (1M Limit)</option>
+                                </select>
+                            </div>
+                            <div class="col-4 d-grid"><button class="btn btn-outline-primary" type="submit">Apply</button></div>
+                        </form>
+                        <div id="cardMessage" class="small mt-2"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm ali-card h-100">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">Loan Management</h5>
+                        <p class="mb-1"><strong>Type:</strong> <span id="loanType">-</span></p>
+                        <p class="mb-1"><strong>Status:</strong> <span id="loanStatus">-</span></p>
+                        <p class="mb-1"><strong>Outstanding:</strong> <span id="loanOutstanding">₹0.00</span></p>
+                        <p class="mb-1"><strong>EMI:</strong> <span id="loanEmi">₹0.00</span></p>
+                        <p class="mb-3"><strong>Next Due:</strong> <span id="loanDueDate">-</span></p>
+                        <form id="loanForm" class="row g-2" novalidate>
+                            <div class="col-6">
+                                <select class="form-select" name="loanType" required>
+                                    <option value="">Select Type</option>
+                                    <option value="PERSONAL_LOAN">Personal Loan</option>
+                                    <option value="HOME_LOAN">Home Loan</option>
+                                    <option value="CAR_LOAN">Car Loan</option>
+                                </select>
+                            </div>
+                            <div class="col-6"><input class="form-control" name="amount" type="number" min="1000" step="0.01" placeholder="Amount" required/></div>
+                            <div class="col-6"><input class="form-control" name="loanDurationMonths" type="number" min="1" placeholder="Duration (Months)" required/></div>
+                            <div class="col-6"><input class="form-control" name="customerId" placeholder="Customer ID (e.g., CUST1005)" required/></div>
+                            <div class="col-6"><input class="form-control" name="income" type="number" min="0" step="0.01" placeholder="Income" required/></div>
+                            <div class="col-6"><input class="form-control" name="purpose" placeholder="Purpose of Loan" required/></div>
+                            <div class="col-12 d-grid"><button class="btn btn-outline-primary" type="submit">Apply Loan</button></div>
+                        </form>
+                        <div id="loanMessage" class="small mt-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm ali-card mt-4" id="my-loans">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">My Loans</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                        <tr>
+                            <th>Loan ID</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Note</th>
+                        </tr>
+                        </thead>
+                        <tbody id="myLoansTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-1" id="upi-qr">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm ali-card h-100">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">UPI Integration</h5>
+                        <div id="upiProfileDetails" style="display: none;">
+                            <p class="mb-1"><strong>UPI ID:</strong> <span id="upiIdDisplay" class="text-primary fw-bold">-</span></p>
+                            <img id="upiQrCode" src="" alt="UPI QR" style="width: 150px; height: 150px; border: 1px solid #ccc; border-radius: 8px; margin-top: 10px;" />
+                        </div>
+                        <div id="upiCreateDiv">
+                            <form id="upiForm" class="row g-2" novalidate>
+                                <div class="col-12"><input class="form-control" name="upiPin" type="password" placeholder="Set 4-digit UPI PIN" maxlength="4" required/></div>
+                                <div class="col-12 d-grid"><button class="btn btn-outline-primary" type="submit">Create UPI Profile</button></div>
+                            </form>
+                        </div>
+                        <div id="upiMessage" class="small mt-2"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm ali-card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="fw-bold mb-3">Receive Payment</h5>
+                        <p class="text-muted small">Show this QR code to receive payments directly to your account.</p>
+                        <img id="staticQrCode" src="" alt="Account QR Code" style="width: 150px; height: 150px; border: 1px solid #ccc; border-radius: 8px;" />
+                        <div class="mt-3">
+                            <button id="generateStaticQrBtn" class="btn btn-primary btn-sm">Generate QR Code</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm ali-card mt-4" id="nfc-payment">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">NFC Tap-to-Pay</h5>
+                <div class="row align-items-center">
+                    <div class="col-md-5 text-center px-4 border-end">
+                        <div class="p-4 bg-light rounded-circle d-inline-block mb-3">
+                            <h1 class="m-0 text-primary">📶</h1>
+                        </div>
+                        <h6>Tap your device on terminal</h6>
+                    </div>
+                    <div class="col-md-7 px-4">
+                        <form id="nfcForm" class="row g-3" novalidate>
+                            <div class="col-12"><input class="form-control" name="merchantToken" placeholder="Merchant Terminal Token (Demo)" required/></div>
+                            <div class="col-12"><input class="form-control" name="amount" type="number" min="1" step="0.01" placeholder="Amount to Pay" required/></div>
+                            <div class="col-12 d-grid"><button class="btn btn-success" type="submit">Complete Tap-to-Pay</button></div>
+                        </form>
+                        <div id="nfcMessage" class="small mt-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm ali-card mt-4" id="account-profile">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Bank Account Profile</h5>
+                    <button class="btn btn-sm btn-outline-primary" id="shareAccountBtn">📤 Share Details</button>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6"><p class="mb-1"><strong>Account Holder:</strong> <span id="apHolderName" class="fw-semibold text-primary">-</span></p></div>
+                    <div class="col-md-6"><p class="mb-1"><strong>Account Number:</strong> <span id="apAccountNumber">-</span></p></div>
+                    <div class="col-md-6"><p class="mb-1"><strong>Bank Name:</strong> <span id="apBankName" class="text-success fw-semibold">-</span></p></div>
+                    <div class="col-md-6"><p class="mb-1"><strong>Branch Name:</strong> <span id="apBranchName">-</span></p></div>
+                    <div class="col-md-6"><p class="mb-1"><strong>IFSC Code:</strong> <span id="apIfscCode" class="font-monospace">-</span></p></div>
+                    <div class="col-md-6"><p class="mb-1"><strong>Account Type:</strong> <span id="apAccountType">-</span></p></div>
+                    <div class="col-md-6"><p class="mb-1"><strong>MMID:</strong> <span id="apMmid">Not Assigned</span></p></div>
+                </div>
+                <div class="mt-4 border-top pt-3 d-flex gap-2">
+                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editProfileModal">✏️ Change Profile Details</button>
+                    <button class="btn btn-danger btn-sm" onclick="alert('Account closure request sent to Admin.')">Request Delete/Close Account</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal: Change Profile Details -->
+        <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="editProfileModalLabel">Change Profile Details</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="text-muted small mb-3">You can only update your Account Holder Name. Bank details are fixed for all Ali Bank customers.</p>
+                        <form id="editProfileForm" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Account Holder Name</label>
+                                <input type="text" id="editHolderNameInput" class="form-control" placeholder="Enter your full name" required/>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold text-muted">Bank Name <span class="badge bg-secondary">Read-Only</span></label>
+                                <input type="text" class="form-control bg-light" value="Ali Bank" disabled/>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold text-muted">Branch Name <span class="badge bg-secondary">Read-Only</span></label>
+                                <input type="text" class="form-control bg-light" value="Hyderabad" disabled/>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold text-muted">IFSC Code <span class="badge bg-secondary">Auto-Generated</span></label>
+                                <input type="text" id="editIfscDisplay" class="form-control bg-light font-monospace" disabled/>
+                            </div>
+                        </form>
+                        <div id="editProfileModalMessage" class="small mt-2"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" id="saveProfileDetailsBtn">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="card border-0 shadow-sm ali-card mt-4" id="profile-settings">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">Profile & Settings</h5>
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <form id="profileForm" class="row g-2" novalidate>
+                            <div class="col-12"><input class="form-control" name="name" placeholder="Full Name" required/></div>
+                            <div class="col-12"><input class="form-control" name="email" type="email" placeholder="Email" required/></div>
+                            <div class="col-12"><input class="form-control" name="phone" placeholder="Phone" required/></div>
+                            <div class="col-12 d-grid"><button class="btn btn-primary" type="submit">Update Profile</button></div>
+                        </form>
+                        <div id="profileMessage" class="small mt-2"></div>
+                    </div>
+                    <div class="col-lg-6">
+                        <form id="passwordForm" class="row g-2 mb-3" novalidate>
+                            <div class="col-12"><input class="form-control" name="currentPassword" type="password" placeholder="Current Password" required/></div>
+                            <div class="col-12"><input class="form-control" name="newPassword" type="password" placeholder="New Password" required/></div>
+                            <div class="col-12 d-grid"><button class="btn btn-outline-primary" type="submit">Change Password</button></div>
+                        </form>
+                        <form id="settingsForm" class="row g-2" novalidate>
+                            <div class="col-12"><input class="form-control" name="mpin" placeholder="4-digit MPIN" maxlength="4" required/></div>
+                            <div class="col-12 mt-3">
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" id="notificationsEnabled" name="notificationsEnabled"/>
+                                    <label class="form-check-label" for="notificationsEnabled">Enable Email Notifications</label>
+                                </div>
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" id="biometricEnabled" name="biometricEnabled"/>
+                                    <label class="form-check-label" for="biometricEnabled">Enable Biometric Login (Face/Touch ID)</label>
+                                </div>
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" id="otpEnabled" name="otpEnabled"/>
+                                    <label class="form-check-label" for="otpEnabled">Two-Factor OTP Verification</label>
+                                </div>
+                            </div>
+                            <div class="col-12 d-grid"><button class="btn btn-outline-primary" type="submit">Save Security Settings</button></div>
+                        </form>
+                        <div id="settingsMessage" class="small mt-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm ali-card mt-4" id="support">
+            <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h6 class="mb-1 fw-bold">Need help?</h6>
+                    <p class="mb-0 text-muted">24/7 Support: support@alibank.com | +91 1800-000-111</p>
+                </div>
+                <span class="stat-chip">Avg response time: 3 min</span>
+            </div>
+        </div>
+    </main>
+</div>
+<script src="/js/customer.js"></script>
+<script src="/js/theme.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

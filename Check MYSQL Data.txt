@@ -1,0 +1,49 @@
+connect to server:
+
+Use these exact steps:
+
+Open PowerShell as Administrator.
+Run this once (first-time setup only):
+
+New-Item -ItemType Directory -Force C:\mysql-data
+
+& 'C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe' --initialize-insecure --basedir='C:\Program Files\MySQL\MySQL Server 8.4' --datadir='C:\mysql-data'
+
+Start MySQL server (keep this window open):
+
+& 'C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe' --console --datadir='C:\mysql-data' --port=3306
+
+Open a second PowerShell window and set root password:
+
+& 'C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe' -u root
+
+ALTER USER 'root'@'localhost' IDENTIFIED BY 'root';
+
+FLUSH PRIVILEGES;
+
+EXIT;
+
+Connect and verify your app data:
+& 'C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe' -u root -proot
+
+
+
+(customer/account/transaction):
+
+USE ali_bank;
+
+SHOW TABLES;
+
+SELECT id,name,email,phone,user_id
+FROM customer
+ORDER BY id DESC;
+
+SELECT id,account_number,balance,customer_id
+FROM account
+ORDER BY id DESC;
+
+SELECT id,transaction_type,amount,date,account_id,reference_account_number
+FROM `transaction`
+ORDER BY id DESC;
+
+
